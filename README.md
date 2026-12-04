@@ -53,7 +53,7 @@ pnpm --filter @flipt-io/mcp-server-flipt-v2 dev
 - v1: push a `vX.Y.Z` tag (unchanged legacy scheme)
 - v2: push a `mcp-server-flipt-v2@X.Y.Z` tag
 
-Each tag publishes the matching package to npm and its image to ghcr.io via the [publish workflow](.github/workflows/publish.yml). Bump versions with `pnpm version <bump> --no-git-tag-version` inside the package directory (the `version` lifecycle script keeps `src/version.ts` in sync), then create the tag manually using the scheme above.
+Each tag publishes the matching package to npm and its image, for linux/amd64 and linux/arm64, to ghcr.io via the [publish workflow](.github/workflows/publish.yml). Bump versions with `pnpm version <bump> --no-git-tag-version` inside the package directory (the `version` lifecycle script keeps `src/version.ts` in sync), then create the tag manually using the scheme above.
 
 ## License
 
