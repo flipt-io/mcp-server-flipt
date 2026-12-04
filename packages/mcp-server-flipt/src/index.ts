@@ -640,7 +640,7 @@ server.tool(
     namespaceKey: z.string().min(1),
     flagKey: z.string().min(1),
     entityId: z.string().min(1),
-    context: z.record(z.string()).optional(),
+    context: z.record(z.string(), z.string()).optional(),
   },
   async args => {
     try {
@@ -680,7 +680,7 @@ server.tool(
     namespaceKey: z.string().min(1),
     flagKey: z.string().min(1),
     entityId: z.string().min(1),
-    context: z.record(z.string()).optional(),
+    context: z.record(z.string(), z.string()).optional(),
   },
   async args => {
     try {
@@ -722,7 +722,7 @@ server.tool(
         namespaceKey: z.string().min(1),
         flagKey: z.string().min(1),
         entityId: z.string().min(1),
-        context: z.record(z.string()).optional(),
+        context: z.record(z.string(), z.string()).optional(),
       })
     ),
   },
