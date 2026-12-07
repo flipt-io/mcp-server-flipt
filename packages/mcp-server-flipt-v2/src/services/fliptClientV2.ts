@@ -25,6 +25,8 @@ import {
 
 const enc = encodeURIComponent;
 
+export const AMBIGUOUS_AUTH_ERROR = 'Set FLIPT_API_KEY or FLIPT_JWT, not both';
+
 export class FliptApiError extends Error {
   readonly status: number;
 
@@ -56,12 +58,12 @@ interface RequestOptions {
  */
 export class FliptClientV2 {
   private readonly baseUrl: string;
-  private readonly apiKey?: string;
+  private readonly authorization?: string;
   readonly defaultEnvironment: string;
 
   constructor() {
     this.baseUrl = (process.env.FLIPT_URL ?? 'http://localhost:8080').replace(/\/+$/, '');
-    this.apiKey = process.env.FLIPT_API_KEY;
+    this.authorization = authorizationHeader(process.env.FLIPT_API_KEY, process.env.FLIPT_JWT);
     this.defaultEnvironment = process.env.FLIPT_ENVIRONMENT ?? 'default';
   }
 
@@ -88,7 +90,7 @@ export class FliptClientV2 {
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
-        ...(this.apiKey ? { Authorization: `Bearer ${this.apiKey}` } : {}),
+        ...(this.authorization ? { Authorization: this.authorization } : {}),
       },
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
     });
@@ -584,6 +586,17 @@ export class FliptClientV2 {
   evaluateBatch(request: BatchEvaluationRequest): Promise<unknown> {
     return this.request('POST', '/evaluate/v1/batch', { body: request });
   }
+}
+
+// Flipt reads a static client token from `Bearer` and a JWT from `JWT`.
+function authorizationHeader(apiKey?: string, jwt?: string): string | undefined {
+  if (apiKey && jwt) {
+    throw new Error(AMBIGUOUS_AUTH_ERROR);
+  }
+  if (jwt) {
+    return `JWT ${jwt}`;
+  }
+  return apiKey ? `Bearer ${apiKey}` : undefined;
 }
 
 function assertIndex(items: unknown[], index: number, kind: string, parentKey: string): void {

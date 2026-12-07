@@ -30,7 +30,7 @@ pnpm --filter @flipt-io/mcp-server-flipt-v2 test
 
 To run a single test: `pnpm --filter <pkg> exec jest path/to/tests/foo.test.ts` or `... exec jest -t "test name"`.
 
-Runtime configuration comes from env vars (or a `.env` file, loaded via dotenv): `FLIPT_URL` (default `http://localhost:8080`), optional `FLIPT_API_KEY` (sent as a Bearer token), and — v2 only — `FLIPT_ENVIRONMENT` (default environment when a tool call omits `environmentKey`; defaults to `default`).
+Runtime configuration comes from env vars (or a `.env` file, loaded via dotenv): `FLIPT_URL` (default `http://localhost:8080`), optional `FLIPT_API_KEY` (sent as a Bearer token), and — v2 only — `FLIPT_JWT` (sent as `Authorization: JWT`; with Flipt's JWT `claims_mapping` set, Flipt commits under the token's name and email; startup fails if `FLIPT_API_KEY` is also set) and `FLIPT_ENVIRONMENT` (default environment when a tool call omits `environmentKey`; defaults to `default`).
 
 ## Architecture
 

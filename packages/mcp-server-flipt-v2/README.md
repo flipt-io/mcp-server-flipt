@@ -49,6 +49,7 @@ The server can be configured using environment variables:
 
 - `FLIPT_URL`: The URL of the Flipt API (default: <http://localhost:8080>)
 - `FLIPT_API_KEY`: The API key to use for the Flipt API (optional)
+- `FLIPT_JWT`: A JWT to use for the Flipt API instead of `FLIPT_API_KEY` (optional). When Flipt's JWT `claims_mapping` maps `name` and `email`, Flipt commits changes made with it under that name and email (see [JWT authentication](https://docs.flipt.io/v2/configuration/authentication#json-web-token)). The server reads it once at startup.
 - `FLIPT_ENVIRONMENT`: The environment used when a tool call does not specify one (default: `default`)
 
 You can set these in a `.env` file in the directory where you run the server.
