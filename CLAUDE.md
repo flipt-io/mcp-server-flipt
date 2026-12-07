@@ -50,7 +50,7 @@ Both packages follow the same shape: `src/index.ts` registers every tool and pro
 
 ### Dependency pinning (important)
 
-`@modelcontextprotocol/sdk` is pinned `~1.7.0` and `zod` `~3.24.2` in both packages, with matching root `overrides` in `pnpm-workspace.yaml`. zod 3.25+ / zod-to-json-schema 3.25+ break sdk 1.7: TS2589 type-instantiation blowups (tsc OOM) at compile time and a missing `zod/v3` subpath at runtime. Don't bump one without the other; upgrading means moving sdk + zod + zod-to-json-schema together and verifying `pnpm -r check` completes.
+`@modelcontextprotocol/sdk` is pinned `~1.29.0` and `zod` `~4.6.7` in both packages. The sdk needs zod `^3.25 || ^4` and loads `zod/v3` at runtime, so an older zod crashes the server at startup. With zod 3.25, `tsc` runs out of memory on the v2 package; zod 4 typechecks in seconds. Move sdk and zod together, and check that `pnpm -r check` completes and `src/tests/index.test.ts` passes (it connects an MCP client to the server).
 
 ## Adding a new MCP tool
 
