@@ -30,7 +30,7 @@ pnpm --filter @flipt-io/mcp-server-flipt-v2 test
 
 To run a single test: `pnpm --filter <pkg> exec jest path/to/tests/foo.test.ts` or `... exec jest -t "test name"`.
 
-Runtime configuration comes from env vars (or a `.env` file, loaded via dotenv): `FLIPT_URL` (default `http://localhost:8080`), optional `FLIPT_API_KEY` (sent as a Bearer token), and — v2 only — `FLIPT_ENVIRONMENT` (default environment when a tool call omits `environmentKey`; defaults to `default`).
+Runtime configuration comes from env vars (or a `.env` file, loaded via dotenv): `FLIPT_URL` (default `http://localhost:8080`), optional `FLIPT_API_KEY` (sent as a Bearer token), and — v2 only — `FLIPT_JWT` (sent as `Authorization: JWT`; with Flipt's JWT `claims_mapping` set, Flipt commits under the token's name and email; startup fails if `FLIPT_API_KEY` is also set) and `FLIPT_ENVIRONMENT` (default environment when a tool call omits `environmentKey`; defaults to `default`).
 
 ## Architecture
 
@@ -50,7 +50,7 @@ Both packages follow the same shape: `src/index.ts` registers every tool and pro
 
 ### Dependency pinning (important)
 
-`@modelcontextprotocol/sdk` is pinned `~1.7.0` and `zod` `~3.24.2` in both packages, with matching root `overrides` in `pnpm-workspace.yaml`. zod 3.25+ / zod-to-json-schema 3.25+ break sdk 1.7: TS2589 type-instantiation blowups (tsc OOM) at compile time and a missing `zod/v3` subpath at runtime. Don't bump one without the other; upgrading means moving sdk + zod + zod-to-json-schema together and verifying `pnpm -r check` completes.
+`@modelcontextprotocol/sdk` (`~1.32.2`) and `zod` (`^4`) move together in both packages. The SDK loads the `zod/v3` and `zod/v4-mini` subpaths at runtime, so an older zod type-checks and passes the client tests but crashes the server at startup; zod 3.25 runs `tsc` out of memory against SDK 1.32 (TS2589-style type blowups), zod 4 checks in under a second. In zod 4, `z.record` takes key and value schemas. Each package's `src/tests/server.test.ts` drives the real server through an MCP client, so a broken combination fails `pnpm -r test`; after a bump, also make sure `pnpm -r check` completes.
 
 ## Adding a new MCP tool
 

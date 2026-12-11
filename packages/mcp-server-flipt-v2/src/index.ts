@@ -351,7 +351,7 @@ server.tool(
     description: z.string().optional(),
     enabled: z.boolean().optional(),
     defaultVariant: z.string().optional(),
-    metadata: z.record(z.any()).optional(),
+    metadata: z.record(z.string(), z.any()).optional(),
   },
   async args => {
     const env = fliptClient.env(args.environmentKey);
@@ -887,7 +887,7 @@ server.tool(
     namespaceKey: z.string().min(1),
     flagKey: z.string().min(1),
     entityId: z.string().min(1),
-    context: z.record(z.string()).optional(),
+    context: z.record(z.string(), z.string()).optional(),
   },
   async args => {
     const env = fliptClient.env(args.environmentKey);
@@ -915,7 +915,7 @@ server.tool(
     namespaceKey: z.string().min(1),
     flagKey: z.string().min(1),
     entityId: z.string().min(1),
-    context: z.record(z.string()).optional(),
+    context: z.record(z.string(), z.string()).optional(),
   },
   async args => {
     const env = fliptClient.env(args.environmentKey);
@@ -946,7 +946,7 @@ server.tool(
           namespaceKey: z.string().min(1),
           flagKey: z.string().min(1),
           entityId: z.string().min(1),
-          context: z.record(z.string()).optional(),
+          context: z.record(z.string(), z.string()).optional(),
         })
       )
       .min(1),

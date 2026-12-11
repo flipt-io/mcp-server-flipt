@@ -1,4 +1,4 @@
-import { FliptApiError, FliptClientV2 } from '../services/fliptClientV2';
+import { AMBIGUOUS_AUTH_ERROR, FliptApiError, FliptClientV2 } from '../services/fliptClientV2';
 import { FlagDocument, SegmentDocument } from '../services/types';
 
 const fetchMock = jest.fn();
@@ -69,6 +69,7 @@ describe('FliptClientV2', () => {
     process.env = { ...env };
     delete process.env.FLIPT_URL;
     delete process.env.FLIPT_API_KEY;
+    delete process.env.FLIPT_JWT;
     delete process.env.FLIPT_ENVIRONMENT;
   });
 
@@ -97,6 +98,19 @@ describe('FliptClientV2', () => {
       fetchMock.mockResolvedValueOnce(jsonResponse({ environments: [] }));
       await new FliptClientV2().listEnvironments();
       expect(lastRequest().headers.Authorization).toBe('Bearer secret');
+    });
+
+    it('sends a JWT when FLIPT_JWT is set', async () => {
+      process.env.FLIPT_JWT = 'header.payload.signature';
+      fetchMock.mockResolvedValueOnce(jsonResponse({ environments: [] }));
+      await new FliptClientV2().listEnvironments();
+      expect(lastRequest().headers.Authorization).toBe('JWT header.payload.signature');
+    });
+
+    it('rejects FLIPT_API_KEY and FLIPT_JWT together', () => {
+      process.env.FLIPT_API_KEY = 'secret';
+      process.env.FLIPT_JWT = 'header.payload.signature';
+      expect(() => new FliptClientV2()).toThrow(AMBIGUOUS_AUTH_ERROR);
     });
 
     it('omits the Authorization header without an API key', async () => {
